@@ -1,9 +1,8 @@
-package com.example.initial.services.impl;
+package com.example.initial.repository.impl;
 
 import com.example.initial.dto.AuthDto;
 import com.example.initial.entity.User;
-import com.example.initial.services.AuthService;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.example.initial.repository.AuthRepo;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -11,13 +10,14 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
-public class AuthServiceImpl{
+public class AuthRepoImpl implements AuthRepo {
 
     List<User> allUsers = new ArrayList<>();
     User user;
 
-    public boolean checkUserExist(String email){
-        try{
+    @Override
+    public boolean checkUserExist(String email) {
+        try {
             for (User user : allUsers) {
                 if (user.getEmail().equals(email)) {
                     return true;
@@ -26,16 +26,17 @@ public class AuthServiceImpl{
             return false;
         } catch (Exception e) {
             System.out.println("Getting Exception: " + e.getMessage());
-            throw e;
+            throw new RuntimeException(e);
         }
     }
 
-    public AuthDto registerUser(String email, String password, String name, String phone){
-        try{
+    @Override
+    public AuthDto registerUser(String email, String password, String name, String phone) {
+        try {
             User user = new User();
-            if(checkUserExist(email)){
+            if (checkUserExist(email)) {
                 return new AuthDto(false, "User Already exist");
-            }else{
+            } else {
                 user.setEmail(email);
                 user.setName(name);
                 user.setPassword(password);
@@ -46,16 +47,17 @@ public class AuthServiceImpl{
                 this.user = user;
                 return new AuthDto(true, "", this.user.getUserId(), "User Created Successfully");
             }
-        }catch (Exception e){
+        } catch (Exception e) {
             throw new RuntimeException(e);
         }
     }
 
-    public AuthDto loginUser(String email, String password){
+    @Override
+    public AuthDto loginUser(String email, String password) {
         try {
-            for(User user : allUsers){
-                if(user.getEmail().equals(email)){
-                    if(!user.getPassword().equals(password)){
+            for (User user : allUsers) {
+                if (user.getEmail().equals(email)) {
+                    if (!user.getPassword().equals(password)) {
                         return new AuthDto(false, "Incorrect user password");
                     } else {
                         this.user = user;
@@ -63,10 +65,9 @@ public class AuthServiceImpl{
                     }
                 }
             }
-            return new AuthDto(false,"User not available");
+            return new AuthDto(false, "User not available");
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
-
     }
 }
